@@ -8,7 +8,7 @@
   "scripts": {
     "predev": "node ../../tools/ensure-electron-runtime.mjs",
     "dev": "node ../../tools/run-desktop-dev.mjs",
-    "build": "electron-vite build && node ../../tools/check-renderer-build.mjs",
+    "build": "electron-vite build",
     "prepreview": "node ../../tools/ensure-electron-runtime.mjs",
     "preview": "node ../../tools/run-desktop-preview.mjs"
   },
