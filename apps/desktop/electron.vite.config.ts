@@ -71,6 +71,14 @@ export default defineConfig({
     // Never bundle legacy OSS credentials from a developer or release .env.
     envPrefix: ["MAIN_VITE_DEEPWRITE_"],
     resolve: { alias: aliases },
+    // The update manifest is baked in at build time so a release line that
+    // publishes elsewhere (a fork, a private distribution) can point at its
+    // own copy; unset, the packaged app keeps the official manifest URL.
+    define: {
+      "process.env.DEEPWRITE_UPDATE_MANIFEST_URL": JSON.stringify(
+        process.env.DEEPWRITE_UPDATE_MANIFEST_URL ?? ""
+      )
+    },
     build: {
       rollupOptions: {
         external: ["electron", ...runtimeDependencies],

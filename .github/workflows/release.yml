@@ -169,10 +169,13 @@ jobs:
       NODE_OPTIONS: --max-old-space-size=${{ matrix.heap }}
       DEEPWRITE_REQUIRE_RELEASE_CONFIG: "1"
       # macOS 专用（electron-release-kit 的打包钩子需要）：公钥来自仓库 Variables，更新源与
-      # 下载基址固定为发布域名；私钥只给签名步（见下面 appcast 步骤的 env）。Win/Linux 打包任务忽略这些变量。
+      # 下载基址默认是发布域名，发布在别处的仓库（fork、私有分发）用同名 Variables 改写；
+      # 私钥只给签名步（见下面 appcast 步骤的 env）。Win/Linux 打包任务忽略这些变量。
       SPARKLE_PUBLIC_ED_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
-      SPARKLE_FEED_URL: "https://update.deepwrite.download/appcast-<arch>.xml"
-      SPARKLE_DOWNLOAD_URL: "https://update.deepwrite.download/releases"
+      SPARKLE_FEED_URL: ${{ vars.SPARKLE_FEED_URL || 'https://update.deepwrite.download/appcast-<arch>.xml' }}
+      SPARKLE_DOWNLOAD_URL: ${{ vars.SPARKLE_DOWNLOAD_URL || 'https://update.deepwrite.download/releases' }}
+      # 应用内"检查更新"读的清单，打包时固化进应用；不配置就是官方地址。
+      DEEPWRITE_UPDATE_MANIFEST_URL: ${{ vars.UPDATE_MANIFEST_URL || '' }}
     steps:
       - name: Preserve LF source files on Windows
         if: runner.os == 'Windows'
@@ -245,7 +248,8 @@ jobs:
           zip="$(ls apps/desktop/release/DeepWrite-*-mac-${arch}-test.zip)"
           notes="release-notes-v${version}-mac-${arch}.md"
           printf '# DeepWrite %s\n\nSee the release page for details.\n' "$version" > "apps/desktop/release/${notes}"
-          node apps/desktop/node_modules/electron-release-kit/cli.mjs appcast "$zip" --notes "apps/desktop/release/${notes}" --base https://update.deepwrite.download/releases
+          base="${{ vars.SPARKLE_DOWNLOAD_URL || 'https://update.deepwrite.download/releases' }}"
+          node apps/desktop/node_modules/electron-release-kit/cli.mjs appcast "$zip" --notes "apps/desktop/release/${notes}" --base "$base"
           ls apps/desktop/release/appcast-*.xml
 
       - name: Keep verified platform installers
